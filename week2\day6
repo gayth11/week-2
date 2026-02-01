@@ -1,0 +1,39 @@
+import numpy as np
+import pandas as pd
+raw = {
+    "age": [25, "N/A", 40, 33, "?"],
+    "income": [50000, 60000, None, "unknown", 80000],
+    "churned": [0, 1, 0, 1, 0],
+}
+df_raw = pd.DataFrame(raw)
+df = df_raw.replace(["N/A", "NA", "not reported", "unknown", "?"], np.nan)
+df["age"] = pd.to_numeric(df["age"])
+df["income"] = pd.to_numeric(df["income"])
+def missing_summary(df):
+    col_missing = df.isna().mean() * 100
+    row_missing = df.isna().mean(axis=1) * 100
+    return col_missing, row_missing
+col_missing, row_missing = missing_summary(df)
+print("Missing % per column:")
+print(col_missing)
+print("\nMissing % per row:")
+print(row_missing)
+df_A = df.dropna(subset=["age", "income"])
+print("\nVersion A:")
+print(df_A)
+df_B = df.copy()
+df_B["age_missing"] = df_B["age"].isna().astype(int)
+df_B["income_missing"] = df_B["income"].isna().astype(int)
+df_B["age"].fillna(df_B["age"].mean(), inplace=True)
+df_B["income"].fillna(df_B["income"].mean(), inplace=True)
+print("\nVersion B:")
+print(df_B)
+print("\nComparison:")
+print("A shape:", df_A.shape)
+print("B shape:", df_B.shape)
+
+print("Average age A:", df_A["age"].mean())
+print("Average age B:", df_B["age"].mean())
+
+print("Average income A:", df_A["income"].mean())
+print("Average income B:", df_B["income"].mean())
