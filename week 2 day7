@@ -1,0 +1,35 @@
+week 2 \day7
+----------------------------------------------------------------------------------------------------------------------------------------
+
+import pandas as pd
+train = pd.DataFrame({
+    "age": [25, None, 40, 33],
+    "city": ["NY", "SF", None, "NY"],
+})
+test = pd.DataFrame({
+    "age": [None, 50],
+    "city": ["SF", None],
+})
+def fit_imputer(train_df, num_cols, cat_cols):
+    params = {}
+    for col in num_cols:
+        params[col] = train_df[col].median()
+    for col in cat_cols:
+        params[col] = train_df[col].mode()[0]
+    return params
+def transform_imputer(df, params, add_indicators=True):
+    df_new = df.copy()
+    for col, value in params.items():
+        if add_indicators:
+            df_new[col + "_missing"] = df_new[col].isna().astype(int)
+        df_new[col] = df_new[col].fillna(value)
+    return df_new
+num_cols = ["age"]
+cat_cols = ["city"]
+params = fit_imputer(train, num_cols, cat_cols)
+test_no_ind = transform_imputer(test, params, add_indicators=False)
+test_with_ind = transform_imputer(test, params, add_indicators=True)
+print("Without indicators:")
+print(test_no_ind)
+print("\nWith indicators:")
+print(test_with_ind)
